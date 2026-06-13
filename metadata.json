@@ -1,0 +1,8 @@
+{
+  "name": "Learn AI - Master Artificial Intelligence",
+  "description": "A futuristic AI course platform to master Artificial Intelligence from zero to pro with 3D animations and interactive lessons.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

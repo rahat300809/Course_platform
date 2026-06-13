@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and role information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "student"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "AI Course details",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "description": { "type": "string" },
+        "thumbnail": { "type": "string" },
+        "instructor": { "type": "string" },
+        "price": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "category": { "type": "string" },
+        "published": { "type": "boolean" },
+        "discountPercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "price"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Course chapter",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "title": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["courseId", "title", "order"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Course lesson",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "title": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "isFree": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "description": { "type": "string" }
+      },
+      "required": ["courseId", "chapterId", "title", "order"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Course enrollment order",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "paymentMethod": { "type": "string", "enum": ["bKash", "Nagad"] },
+        "phoneNumber": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "status", "paymentMethod", "phoneNumber", "transactionId"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site configuration",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "heroTagline": { "type": "string" },
+        "primaryColor": { "type": "string" },
+        "announcementBanner": { "type": "string" }
+      }
+    },
+    "AllowedGmail": {
+      "title": "AllowedGmail",
+      "description": "List of emails allowed to enroll in specific courses",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "courseId": { "type": "string", "description": "Optional course ID. If empty, allows all courses." }
+      },
+      "required": ["email"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Student comments on courses",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "userId", "text"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "User profiles" },
+    "/courses/{courseId}": { "schema": "Course", "description": "Courses" },
+    "/chapters/{chapterId}": { "schema": "Chapter", "description": "Chapters" },
+    "/lessons/{lessonId}": { "schema": "Lesson", "description": "Lessons" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Orders" },
+    "/siteSettings/main": { "schema": "SiteSettings", "description": "Site settings" },
+    "/allowedGmails/{emailId}": { "schema": "AllowedGmail", "description": "Allowed emails" },
+    "/comments/{commentId}": { "schema": "Comment", "description": "Comments" }
+  }
+}

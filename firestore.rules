@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isAdmin() {
+      let hasSettings = exists(/databases/$(database)/documents/siteSettings/main);
+      let dynamicAdminEmail = hasSettings ? get(/databases/$(database)/documents/siteSettings/main).data.adminEmail : "rahat3008096081@gmail.com";
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == dynamicAdminEmail) ||
+         (request.auth.token.email == "rahat3008096081@gmail.com") ||
+         (request.auth.token.email == "admin@cortex.com"));
+    }
+
+    // User rules
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(uid);
+      allow update: if isAdmin() || (isOwner(uid) && request.resource.data.role == resource.data.role);
+    }
+
+    // Course rules
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Chapter rules
+    match /chapters/{chapterId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Lesson rules
+    match /lessons/{lessonId} {
+      allow read: if true; // We'll handle preview logic in the app
+      allow write: if isAdmin();
+    }
+
+    // Order rules
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+    }
+
+    // Site Settings
+    match /siteSettings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Allowed Gmails
+    match /allowedGmails/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Comments
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+  }
+}
